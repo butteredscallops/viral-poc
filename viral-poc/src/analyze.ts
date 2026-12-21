@@ -6,7 +6,9 @@ import { GoogleGenAI, createPartFromUri } from "@google/genai";
 import { z } from "zod";
 import { Breakdown, BrandOutput, breakdownJsonSchema, brandJsonSchema } from "./schema.js";
 
-const MODEL = "gemini-3.5-flash-lite";
+// Tried in order; falls back to the next model if one stays overloaded.
+const MODELS = ["gemini-3.5-flash-lite", "gemini-2.5-flash", "gemini-2.5-flash-lite"];
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 const args = process.argv.slice(2);
 const file = args.find((a) => !a.startsWith("--"));
@@ -26,10 +28,27 @@ if (!process.env.GEMINI_API_KEY) {
 const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
 const h = (t: string) => console.log("\n" + chalk.bold.cyan(`━━ ${t} ━━`));
 
+async function callWithRetry(params: any) {
+  for (const model of MODELS) {
+    for (let attempt = 0; attempt < 4; attempt++) {
+      try {
+        return await ai.models.generateContent({ ...params, model });
+      } catch (e: any) {
+        const msg = String(e?.message ?? e);
+        if (!/503|UNAVAILABLE|429|overloaded|high demand/i.test(msg)) throw e;
+        const wait = 2000 * 2 ** attempt; // 2s, 4s, 8s, 16s
+        console.log(chalk.yellow(`${model} busy, retrying in ${wait / 1000}s...`));
+        await sleep(wait);
+      }
+    }
+    console.log(chalk.yellow(`${model} still unavailable, switching model...`));
+  }
+  throw new Error("All models unavailable, please try again later.");
+}
+
 async function generate<T>(schema: z.ZodType<T>, jsonSchema: object, contents: any, retries = 1): Promise<T> {
   for (let i = 0; ; i++) {
-    const res = await ai.models.generateContent({
-      model: MODEL,
+    const res = await callWithRetry({
       contents,
       config: { responseMimeType: "application/json", responseJsonSchema: jsonSchema },
     });
@@ -51,7 +70,7 @@ async function main() {
     f = await ai.files.get({ name: f.name! });
   }
   if (f.state !== "ACTIVE") throw new Error(`File processing failed: ${f.state}`);
-  console.log(chalk.gray("\nAnalyzing with " + MODEL + "..."));
+  console.log(chalk.gray("\nAnalyzing with " + MODELS[0] + "..."));
 
   const prompt = `You are an expert short-form video strategist. Watch and listen to this video in full and
 break down why it works. Be specific and cite timestamps (mm:ss). Quote the actual spoken words for the hook.
