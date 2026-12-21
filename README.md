@@ -4,7 +4,7 @@ A working local Proof of Concept that downloads real short-form videos, pipes th
 
 Built to validate the core AI analysis and brand-adaptation pipeline before wrapping it in the full 7-day local MVP dashboard.
 
-> **90-Second Live Walkthrough:** [Paste your Loom video link here]
+> Live Walkthrough: https://www.loom.com/share/4288628647c74f2c9ca2786b43256101
 
 ---
 
