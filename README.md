@@ -20,7 +20,8 @@ Built to validate the core AI analysis and brand-adaptation pipeline before wrap
 
 *Generated locally from `videos/7679262800694398228.mp4` using `npm run analyze -- videos/7679262800694398228.mp4 --brand`:*
 
-C:\Users\Maria Theresa\Documents\viral-poc\viral-poc>npm run analyze -- videos/7679262800694398228.mp4 --brand
+```text
+$ npm run analyze -- videos/7679262800694398228.mp4 --brand
 
 > viral-poc@0.1.0 analyze
 > tsx src/analyze.ts videos/7679262800694398228.mp4 --brand
@@ -71,6 +72,7 @@ On-screen text: During the big meeting | your stomach | suddenly gave out | from
 CTA: Get 30% off your first week of FitFuel Meals today with no subscription lock-in!
 
 Saved output\7679262800694398228.json
+```
 
 
 ## How It Works
@@ -90,30 +92,29 @@ Video URL ──▶ yt-dlp (.mp4) ──▶ Gemini File API (Video + Audio) ─�
 ### Prerequisites
 - **Node.js 22+**
 - A free **Gemini API key** from [Google AI Studio](https://aistudio.google.com/apikey)
-- **yt-dlp** *(optional — only required to download new video URLs)*
+- **yt-dlp** *(required to download videos from a URL)*
 
 ### Setup & Run
 
 ```bash
 # 1. Clone the repo and install dependencies
 git clone https://github.com/butteredscallops/viral-poc-VIBE2026.git
-cd viral-poc
+cd viral-poc-VIBE2026/viral-poc   # the code lives in the nested viral-poc/ folder
 npm install
 
 # 2. Configure your API key
 cp .env.example .env
 # Open .env and set: GEMINI_API_KEY=your_api_key_here
 
-# 3. Run the viral breakdown + brand script generator on the included sample video
-npm run analyze -- videos/7644978844255931661.mp4 --brand
-```
-
-To test a new TikTok, Instagram Reel, or Facebook video:
-
-```bash
+# 3. Download a video first (requires yt-dlp): TikTok, Instagram Reel, or Facebook
 npm run download -- "<video-url>"
+
+# 4. Run the viral breakdown + brand script generator on the downloaded video
 npm run analyze -- videos/<video-id>.mp4 --brand
 ```
+
+No video is included in the repo, so you must download one before running `analyze`.
+You can also place any local `.mp4` in the `videos/` folder yourself.
 
 Results are saved automatically to `output/<video-id>.json`.
 
@@ -127,7 +128,7 @@ viral-poc/
 │   ├── analyze.ts        # Uploads .mp4 to Gemini File API & generates breakdown + brand script
 │   ├── schema.ts         # Structured JSON schema for hooks, edits, triggers & scripts
 │   └── test-schema.ts    # Local schema validation test
-├── videos/               # Downloaded .mp4 files (includes sample video)
+├── videos/               # Downloaded .mp4 files (created when you download a video)
 ├── output/               # Generated JSON viral breakdowns & brand scripts
 ├── brand.sample.json     # Sample business profile for "Make This For My Brand"
 ├── .env.example          # Environment variable template (API key excluded from Git)
