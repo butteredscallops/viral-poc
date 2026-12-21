@@ -96,7 +96,7 @@ Video URL ──▶ yt-dlp (.mp4) ──▶ Gemini File API (Video + Audio) ─�
 
 ```bash
 # 1. Clone the repo and install dependencies
-git clone [https://github.com/butteredscallops/viral-poc.git](https://github.com/butteredscallops/viral-poc.git)
+git clone https://github.com/butteredscallops/viral-poc-VIBE2026.git
 cd viral-poc
 npm install
 
