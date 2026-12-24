@@ -5,7 +5,9 @@
   "type": "module",
   "scripts": {
     "analyze": "tsx src/analyze.ts",
+    "idea": "tsx src/idea.ts",
     "download": "yt-dlp -f mp4 -o \"videos/%(id)s.%(ext)s\"",
+    "test:mock": "tsx --import ./test/mock-gemini.mts src/idea.ts test/sample.mp4 --out /tmp/viral-poc-test",
     "check": "tsc --noEmit && tsx src/test-schema.ts"
   },
   "dependencies": {

@@ -12,75 +12,36 @@ Built to validate the core AI analysis and brand-adaptation pipeline before wrap
 
 1. **Native Multimodal Video Analysis (No Fragile Pipelines):** Instead of stitching together FFmpeg frame extractors and audio transcription tools, raw `.mp4` files are uploaded directly to the Gemini File API so the model evaluates visual pacing, on-screen text, and spoken delivery simultaneously.
 2. **Strict Schema Enforcement:** Every analysis is validated against a TypeScript schema (`src/schema.ts`) and saved cleanly to `output/<id>.json`—ready to drop straight into a SQLite/PostgreSQL database.
-3. **One-Click Brand Adaptation (`--brand`):** Takes the extracted viral mechanics and combines them with a brand profile (`brand.sample.json`) to output a ready-to-shoot script and concept.
+3. **One-Click Brand Adaptation (`--brand`):** Takes the extracted viral mechanics and combines them with your niche profile (`niche.json`) to output a ready-to-shoot script and concept.
 
 ---
 
-## Sample Output
+## Idea Generator (`npm run idea`)
 
-*Generated locally from `videos/7679262800694398228.mp4` using `npm run analyze -- videos/7679262800694398228.mp4 --brand`:*
+Analyze a viral video (AI-generated or not), learn **why it went viral**, see the **psychological triggers**, and get an
+original **AI video prompt** for your agriculture & business account.
 
-```text
-$ npm run analyze -- videos/7679262800694398228.mp4 --brand
-
-> viral-poc@0.1.0 analyze
-> tsx src/analyze.ts videos/7679262800694398228.mp4 --brand
-
-Uploading videos/7679262800694398228.mp4 to Gemini File API...
-..
-Analyzing with gemini-3.5-flash-lite...
-
-━━ SUMMARY ━━
-An inspirational story about an Olympic runner who tears his hamstring during a race, refuses medical help, and finishes the race with the help of his father, concluding with a touching tribute to fathers.
-
-━━ HOOK (0–2s) ━━
-Verbal: During the race, his hamstring suddenly tore inside his leg
-Visual: A 3D animation of an Olympic runner on a track, zooming in to show muscle fibers tearing inside his leg.
-Type: Curiosity/Shocking Visual  9/10
-
-━━ EDITING ━━
-Cadence: ~4 cuts/10s — Fast and emotional, building up tension before transitioning to a slow-motion inspiring slideshow ending.
-Techniques: Rapid cuts, Dynamic camera zoom, 3D animation simulation, Text overlay synchronization
-Text pop-ups: During the race | his hamstring | suddenly tore | inside his leg
-
-━━ PSYCHOLOGICAL TRIGGERS ━━
-• Empathy and Pain [00:01] — Visualizing the muscle tearing in 3D creates visceral physical empathy from the viewer.
-• Underdog/Resilience [00:17] — The runner waves away medics and struggles to finish on one leg.
-• Emotional Payoff / Parental Love [00:36] — His father breaks security to help him finish the race, leading to a moving definition of 'father'.
-
-━━ TIMELINE ━━
-00:00  Hook: Athlete's hamstring tears during an Olympic race.
-00:04  Conflict: He collapses, waves away medical help, and attempts to finish in pain.
-00:36  Climax: His father runs onto the track to support him across the finish line.
-00:50  Resolution: Emotional slideshow defining 'father' and ending with a tribute quote.
-
-━━ REPLICABLE FORMULA ━━
-Start with a high-stakes, shocking physical failure or injury using 3D animation or dramatic visuals, build tension through an underdog struggle against the odds, introduce an emotional family twist in the climax, and resolve with an inspiring philosophical or emotional message.
-
-━━ MAKE THIS FOR FITFUEL MEALS ━━
-Script:
-During the important presentation, your stomach suddenly let out the loudest roar. Imagine running on empty because you skipped lunch again to chase deadlines. You try to power through, waving off takeout apps, but the brain fog hits hard. That is when your dad shows up at your office with a fresh FitFuel meal, reminding you that you do not have to starve to succeed. Fuel your ambition without the burnout.
-
-Shot list:
- 1. 3D animation of a stomach rumbling and digestive system crashing from lack of fuel, zooming in dramatically.
- 2. Fast-paced montage of a stressed professional staring blankly at a laptop screen in an office.
- 3. The professional waving off a phone screen showing expensive, greasy fast-food delivery apps.
- 4. A supportive parent walking into the office holding a sleek FitFuel Meal Prep package.
- 5. Warm, inspiring slow-motion shots of enjoying a healthy, colorful meal at the desk with a smiling parent.
-
-On-screen text: During the big meeting | your stomach | suddenly gave out | from total starvation | Fuel your hustle
-CTA: Get 30% off your first week of FitFuel Meals today with no subscription lock-in!
-
-Saved output\7679262800694398228.json
+```bash
+npm run idea -- videos/<video-id>.mp4
 ```
 
+Outputs `output/<video-id>.idea.json` and a readable `output/<video-id>.idea.md` containing:
+- why it went viral, virality factors and psychological triggers (with timestamps)
+- for AI videos: the likely tool/style, consistency tricks and why the AI look worked
+- a faceless, AI-narrated video concept: narration script, scene-by-scene prompts (each ≤ 8s) and one condensed prompt
+- caption and hashtags
+
+Paste the prompts into Gemini (Veo) or Flow. Edit `niche.json` to change the account, audience and tone.
+The analysis step uses your `GEMINI_API_KEY`; pasting prompts into Gemini/Flow does not.
+
+---
 
 ## How It Works
 
 ```text
 Video URL ──▶ yt-dlp (.mp4) ──▶ Gemini File API (Video + Audio) ──▶ Structured Viral Breakdown (JSON)
                                                                             │
-                                                      brand.sample.json ────┘
+                                                      niche.json ────┘
                                                                             ▼
                                                            Tailored Brand Script & Concept
 ```
@@ -125,12 +86,14 @@ Results are saved automatically to `output/<video-id>.json`.
 ```text
 viral-poc/
 ├── src/
+│   ├── idea.ts           # Viral video -> why it went viral + AI video prompts
+│   ├── gemini.ts         # Shared Gemini upload/retry helpers
 │   ├── analyze.ts        # Uploads .mp4 to Gemini File API & generates breakdown + brand script
 │   ├── schema.ts         # Structured JSON schema for hooks, edits, triggers & scripts
 │   └── test-schema.ts    # Local schema validation test
 ├── videos/               # Downloaded .mp4 files (created when you download a video)
 ├── output/               # Generated JSON viral breakdowns & brand scripts
-├── brand.sample.json     # Sample business profile for "Make This For My Brand"
+├── niche.json     # Your account/niche profile (agriculture & business)
 ├── .env.example          # Environment variable template (API key excluded from Git)
 └── package.json
 ```
