@@ -6,6 +6,8 @@ A command-line tool that takes a viral short-form video, uses **Google Gemini** 
 
 > **Live walkthrough (Loom):** https://www.loom.com/share/4288628647c74f2c9ca2786b43256101
 
+![Viral Content Analysis Engine — CLI Output & Validated Zod JSON](./assets/cli-demo-output.png)
+
 ---
 
 ## What I Built
@@ -46,6 +48,8 @@ Paste the prompts into Gemini (Veo) or Flow. Edit `niche.json` to change the acc
 The analysis step uses your `GEMINI_API_KEY`; pasting prompts into Gemini/Flow does not.
 
 ## How It Works
+
+![Viral Content Analysis & Prompt Generation Pipeline](./assets/architecture-pipeline.png)
 
 ```text
 Video URL ──▶ yt-dlp (.mp4) ──▶ Gemini File API (video + audio) ──▶ Structured analysis (validated JSON)
