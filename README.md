@@ -1,25 +1,36 @@
-# Viral Content Analysis Engine (Local PoC)
+# Viral Content Analysis Engine
 
-A working local Proof of Concept that downloads real short-form videos, pipes the raw `.mp4` (visual frames + audio track) directly into the Gemini File API for a structured JSON viral breakdown, and generates a tailored script for a specific brand.
+A command-line tool that takes a viral short-form video, uses **Google Gemini** to explain **why it went viral** and which **psychological triggers** it uses, and then writes an **original AI-video prompt** for a new account. It is built in **TypeScript / Node.js**.
 
-Built to validate the core AI analysis and brand-adaptation pipeline before wrapping it in the full 7-day local MVP dashboard.
+> **Background:** I built this project at the request of a previous employer, who wanted a working prototype of a "viral video breakdown" tool. It started as a proof of concept and grew into a content-planning tool for an agriculture & business account that uses AI-generated video.
 
-> Live Walkthrough: https://www.loom.com/share/4288628647c74f2c9ca2786b43256101
+> **Live walkthrough (Loom):** https://www.loom.com/share/4288628647c74f2c9ca2786b43256101
 
 ---
 
-## What This PoC Proves
+## What I Built
 
-1. **Native Multimodal Video Analysis (No Fragile Pipelines):** Instead of stitching together FFmpeg frame extractors and audio transcription tools, raw `.mp4` files are uploaded directly to the Gemini File API so the model evaluates visual pacing, on-screen text, and spoken delivery simultaneously.
-2. **Strict Schema Enforcement:** Every analysis is validated against a TypeScript schema (`src/schema.ts`) and saved cleanly to `output/<id>.json`—ready to drop straight into a SQLite/PostgreSQL database.
-3. **One-Click Brand Adaptation (`--brand`):** Takes the extracted viral mechanics and combines them with your niche profile (`niche.json`) to output a ready-to-shoot script and concept.
+| Feature | What it does | Command |
+| :--- | :--- | :--- |
+| **Viral breakdown** | Uploads a raw `.mp4` (video + audio) to the Gemini File API and returns a structured JSON analysis: the 0–2s hook, editing cadence, text pop-ups, psychological triggers and a replicable formula. | `npm run analyze -- videos/<id>.mp4` |
+| **Idea generator** | Explains why a video went viral, and for AI-generated videos detects the likely tool or style and the consistency tricks. It then writes an original faceless video concept: narration script, scene-by-scene prompts (each 8s or less) and a condensed prompt for Veo / Flow. | `npm run idea -- videos/<id>.mp4` |
+| **Niche adaptation** | Combines the viral mechanics with a niche profile (`niche.json`) so output fits your own account, audience and tone. | `--brand` flag / `idea` |
+
+## Skills Demonstrated
+
+- **Multimodal AI integration:** sends video and audio directly to Gemini, with no fragile FFmpeg or transcription pipeline.
+- **Reliable structured output:** every AI response is validated against a **Zod** schema, with an automatic retry if the JSON is invalid.
+- **Resilience:** retry with exponential backoff and automatic **model fallback** on 503/429 errors. It's verified with mocked failure tests.
+- **Clean architecture:** shared Gemini helpers (`src/gemini.ts`), separate commands, and friendly CLI errors for bad paths, folders and missing keys.
+- **Testing without paying for API calls:** type checks, schema tests and an end-to-end run against a mocked Gemini (`npm run check`, `npm run test:mock`).
+- **Security hygiene:** API keys stay in a git-ignored `.env`, and none are committed.
+- **Pragmatic scope:** a small tool that works first, with a clear roadmap, rather than overbuilding.
 
 ---
 
 ## Idea Generator (`npm run idea`)
 
-Analyze a viral video (AI-generated or not), learn **why it went viral**, see the **psychological triggers**, and get an
-original **AI video prompt** for your agriculture & business account.
+Analyze a viral video (AI-generated or not), learn **why it went viral**, see the **psychological triggers**, and get an original **AI video prompt** for an agriculture & business account.
 
 ```bash
 npm run idea -- videos/<video-id>.mp4
@@ -34,16 +45,14 @@ Outputs `output/<video-id>.idea.json` and a readable `output/<video-id>.idea.md`
 Paste the prompts into Gemini (Veo) or Flow. Edit `niche.json` to change the account, audience and tone.
 The analysis step uses your `GEMINI_API_KEY`; pasting prompts into Gemini/Flow does not.
 
----
-
 ## How It Works
 
 ```text
-Video URL ──▶ yt-dlp (.mp4) ──▶ Gemini File API (Video + Audio) ──▶ Structured Viral Breakdown (JSON)
-                                                                            │
-                                                      niche.json ────┘
-                                                                            ▼
-                                                           Tailored Brand Script & Concept
+Video URL ──▶ yt-dlp (.mp4) ──▶ Gemini File API (video + audio) ──▶ Structured analysis (validated JSON)
+                                                                          │
+                                                       niche.json ────────┤
+                                                                          ▼
+                                       Why it went viral + triggers + original AI-video prompts
 ```
 
 ---
@@ -93,14 +102,16 @@ viral-poc/
 │   └── test-schema.ts    # Local schema validation test
 ├── videos/               # Downloaded .mp4 files (created when you download a video)
 ├── output/               # Generated JSON viral breakdowns & brand scripts
-├── niche.json     # Your account/niche profile (agriculture & business)
+├── niche.json            # Your account/niche profile (agriculture & business)
 ├── .env.example          # Environment variable template (API key excluded from Git)
 └── package.json
 ```
 
 ---
 
-## Roadmap: Turning This PoC into the 7-Day Local MVP
+## Roadmap (Planned, Not Yet Built)
+
+The current repo is the working core engine. The planned next phase wraps it in a local dashboard:
 
 | Phase | Deliverable | Stack |
 | :--- | :--- | :--- |
